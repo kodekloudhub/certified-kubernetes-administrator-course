@@ -86,11 +86,11 @@ Perform all the following steps on each of  `controlplane01`, `controlplane02`, 
     echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/${KUBE_LATEST}/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list
     ```
 
-1. Update apt package index, install kubelet, kubeadm and kubectl, and pin their version
+1. Update apt package index, install kubelet, kubeadm, kubectl and cri-tools (which provides `crictl`), and pin the kubelet, kubeadm and kubectl versions
     ```bash
     {
         sudo apt-get update
-        sudo apt-get install -y kubelet kubeadm kubectl
+        sudo apt-get install -y kubelet kubeadm kubectl cri-tools
         sudo apt-mark hold kubelet kubeadm kubectl
     }
     ```
