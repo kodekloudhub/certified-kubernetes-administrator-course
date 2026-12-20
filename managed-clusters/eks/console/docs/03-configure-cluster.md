@@ -8,9 +8,7 @@ Now we will configure the cluster options
 
     ![](../images/03-eks.png)
 
-1. Click on orange `Create cluster` button. This will open a list, and from that, choose `Create
-
-    ![](../images/03-add-cluster.png)
+1. Click on black `Create cluster` button at the top right.
 
 1. In the Configure Cluster page:
     1. Select `Custom Configuration`

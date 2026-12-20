@@ -2,3 +2,4 @@
 .infracost/
 .vagrant/
 .DS_Store
+*.env
