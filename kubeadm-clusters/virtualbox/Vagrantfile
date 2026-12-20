@@ -18,7 +18,7 @@ IP_NW = "192.168.56"
 MASTER_IP_START = 11
 NODE_IP_START = 20
 
-# Host operating sysem detection
+# Host operating system detection
 module OS
   def OS.windows?
     (/cygwin|mswin|mingw|bccwin|wince|emx/ =~ RUBY_PLATFORM) != nil
@@ -41,10 +41,10 @@ module OS
   end
 end
 
-# Determine host adpater for bridging in BRIDGE mode
+# Determine host adapter for bridging in BRIDGE mode
 def get_bridge_adapter()
   if OS.windows?
-    return %x{powershell -Command "Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Get-NetAdapter | Select-Object -ExpandProperty InterfaceDescription"}.chomp
+    return %x{powershell -NoProfile -Command "Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Get-NetAdapter | Select-Object -ExpandProperty InterfaceDescription"}.chomp
   elsif OS.linux?
     return %x{ip route | grep default | awk '{ print $5 }'}.chomp
   elsif OS.mac?
@@ -111,6 +111,10 @@ Vagrant.configure("2") do |config|
 
   config.vm.box = "ubuntu/jammy64"
   config.vm.boot_timeout = 900
+
+  # Disable the /vagrant shared folder. Nothing in this lab uses it, and
+  # mounting it can make boots fail if the guest additions are not ready.
+  config.vm.synced_folder ".", "/vagrant", disabled: true
 
   # Disable automatic box update checking. If you disable this, then
   # boxes will only be checked for updates when the user runs

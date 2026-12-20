@@ -1,0 +1,6 @@
+# Shell scripts and config files copied into Linux VMs must keep LF line
+# endings, even in Windows checkouts with core.autocrlf=true.
+*.sh        text eol=lf
+*.bash      text eol=lf
+tmux.conf   text eol=lf
+vimrc       text eol=lf
