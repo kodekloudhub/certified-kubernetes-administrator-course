@@ -1,16 +1,16 @@
 # Accessing Node Port services
 
-In order for you to be able to see any NodePort services you create, we must edit the security group applied to the nodes in order to permit your laptop to access them. In AWS, a security group acts like a firewall. The default configuration for this created in the prvious step only permits access between the control plane and the nodes. We will now edit this to allow your broadband public IP to also access the nodes on the port range for NodePort services.
+In order for you to be able to see any NodePort services you create, we must edit the security group applied to the nodes in order to permit your laptop to access them. In AWS, a security group acts like a firewall. The default configuration for this created in the previous step only permits access between the control plane and the nodes. We will now edit this to allow your broadband public IP to also access the nodes on the port range for NodePort services.
 
 ## Edit the node security group
 
 1. Navigate to the EC2 console using the search box.
 1. In the menu on the left, scroll down till you find `Security groups` and click on it.
-1. In the list of security groups, click on the `eks-cluster-stack-NodeSecurityGroup`.
+1. In the list of security groups, tick the box next to the one whose `Security group name` starts with `eks-cluster-stack-NodeSecurityGroup`. Its `Name` column is blank.
 
     ![](../images/07-sg-list.png)
 
-1. In the lower pane that appears, click on `Edit inbound rules`.
+1. In the lower pane that appears, click the `Inbound rules` tab, then click on `Edit inbound rules`.
 
     ![](../images/07-edit-rule.png)
 
@@ -18,11 +18,11 @@ In order for you to be able to see any NodePort services you create, we must edi
 1. Fill in the new security group rule
     * `Type`: `Custom TCP`
     * `Port range`: `30000 - 32768` which is the default range for node ports as you should know from the course.
-    * `Source`: `My IP` It will automatically determine your broadband public IP. You can find this yourself by browsing http://checkip.amazonaws.com
+    * `Source type`: `My IP` It will automatically determine your broadband public IP. You can find this yourself by browsing http://checkip.amazonaws.com
 
     ![](../images/07-rules.png)
 
-1. Press the orange `Save rules` button.
+1. Press the black `Save rules` button.
 
 ## Create a test service
 
