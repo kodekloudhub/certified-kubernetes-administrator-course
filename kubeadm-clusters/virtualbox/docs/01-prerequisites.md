@@ -20,7 +20,7 @@ Download and Install [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on 
  - MacOS hosts x86 only. For Apple Silicon (M-series processors), see [here](../../apple-silicon/).
  - Linux distributions
 
-This lab was last tested with VirtualBox 7.0.12, though newer versions should be ok.
+This lab was last tested with VirtualBox 7.2.22, though newer versions should be ok.
 
 ## Vagrant
 
@@ -29,7 +29,7 @@ Vagrant provides an easier way to deploy multiple virtual machines on VirtualBox
 
 Download and Install [Vagrant](https://www.vagrantup.com/) on your platform.
 
-This lab was last tested with Vagrant 2.3.7, though newer versions should be ok.
+This lab was last tested with Vagrant 2.4.9, though newer versions should be ok.
 
 ## Lab Defaults
 
@@ -49,7 +49,7 @@ Due to how VirtualBox/Vagrant works, the networking for each VM requires two net
 `PRIMARY_IP` is defined as the IP address of the network interface on the node that is connected to the network having the default gateway, and is the interface that a node will use to talk to the other nodes. For those interested, this variable is assigned the result of the following command
 
 ```bash
-ip route | grep default | awk '{ print $9 }'
+ip route | grep '^default' | awk '!/enp0s3/ { print $9 }'
 ```
 
 #### Bridge Networking

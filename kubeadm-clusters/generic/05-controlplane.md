@@ -48,10 +48,11 @@ On the `controlplane` node
 
     Calico is a CNI that supports Network Policies. An alternative CNI that's discussed in the course is Flannel, however Flannel does not support Netowrk Policy. It provides only the basic pod networking.
 
-    1. Install the Tigera operator and custom resource definitions.
+    1. Install the custom resource definitions, then the Tigera operator. The definitions must be created first, or applying the custom resources in the next step will fail.
 
         ```bash
-        kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.30.1/manifests/tigera-operator.yaml
+        kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/operator-crds.yaml
+        kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/tigera-operator.yaml
         ```
 
     1. Install Calico by creating the necessary custom resources. If using bridge networking for your virtual machines which is the default, we are going to have to make a modification to these custom resources to agree with the POD_CIDR we set above, or else the pod network will overlap your home network and the cluster won't work.
@@ -59,7 +60,7 @@ On the `controlplane` node
         1. Download the custom resource manifest
 
             ```bash
-            curl -LO https://raw.githubusercontent.com/projectcalico/calico/v3.30.1/manifests/custom-resources.yaml
+            curl -LO https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/custom-resources.yaml
             ```
 
         1. Use `sed` to change the ipPool network in the manifest from the default of `192.168.0.0/16` to the value of `POD_IP` set above. You could do it by editing with `vi` but `sed` is faster.
@@ -82,7 +83,7 @@ On the `controlplane` node
 
     Wait until all items in the list have a `True` status for available, then press `CTRL-C` to exit the `watch` command.
 
-    [Calico Installation Documentation](https://docs.tigera.io/calico/latest/getting-started/kubernetes/quickstart)
+    [Calico Installation Documentation](https://docs.tigera.io/calico/3.33/getting-started/kubernetes/quickstart)
 
 [//]: # (command:sleep 120)
 

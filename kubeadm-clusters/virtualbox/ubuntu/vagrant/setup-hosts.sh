@@ -13,13 +13,13 @@ NODE_IP_START=$5
 if [ "$BUILD_MODE" = "BRIDGE" ]
 then
     # Determine machine IP from route table -
-    # Interface that routes to default GW that isn't on the NAT network.
+    # Interface that routes to default GW that isn't enp0s3 on the vagrant NAT network.
     MY_IP=""
     for i in $(seq 1 10);
     do
         echo "[#1] Trying to set MY_IP"
         sleep 1
-        MY_IP="$(ip route | grep default | grep -Pv '10\.\d+\.\d+\.\d+' | awk '{ print $9 }')"
+        MY_IP="$(ip route | grep '^default' | awk '!/enp0s3/ { print $9 }')"
         if [ "$MY_IP" != "" ]; then
             break
         fi

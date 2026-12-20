@@ -1,5 +1,5 @@
 # Installing Kubernetes the kubeadm way on  VirtualBox
 
-Updated March 2024
+Updated December 2026
 
 [Click here](./docs/01-prerequisites.md) to begin.
