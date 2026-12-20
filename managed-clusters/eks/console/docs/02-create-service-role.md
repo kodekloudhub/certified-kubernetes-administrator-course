@@ -11,16 +11,16 @@ Before creating an EKS cluster you need to create a Cluster service IAM (Identit
     ![](../images/02-iam.png)
 
 1. Click on `Roles` in the left menu
-1. Click on orange `Create Role` button towards the top right
+1. Click on black `Create Role` button towards the top right
 1. On the next screen `AWS Service` should be selected. If not, click on it to select.
 1. In the `Use case` box, click on `Choose a service or use case` and type `eks`. EKS should come up in the list. Click on it.
 1. In the list of radio buttons that will now appear, ensure `EKS - Cluster` is selected. It should now look like this:
 
     ![](../images/02-trusted-entity.png)
 
-1. Click on orange `Next` button at the bottom right. You may need to scroll down to get to it.
+1. Click on black `Next` button at the bottom right. You may need to scroll down to get to it.
 1. Press `Next` at the Add Permission screen. There are no additional permission required.
-1. Finally name the role as `eksClusterRole`, scroll to end and press orange `Create role` button
+1. Finally name the role as `eksClusterRole`, scroll to end and press black `Create role` button
 
     ![](../images/02-name-role.png)
 
