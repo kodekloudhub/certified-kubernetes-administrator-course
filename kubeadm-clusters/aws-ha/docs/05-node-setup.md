@@ -7,7 +7,7 @@ In this and the following sections, you will notice some groups of shell command
 
 In this section we will configure the nodes and install prerequisites such as the container runtime (`containerd`).
 
-Perform all the following steps on each of  `controlplane01`, `controlplane02`, `controlplane03`, `node01` and `node02`.
+Perform all the following steps on each of  `controlplane01`, `controlplane02`, `controlplane03` and `node01`.
 
 [//]: # (host:controlplane-node01-node02)
 

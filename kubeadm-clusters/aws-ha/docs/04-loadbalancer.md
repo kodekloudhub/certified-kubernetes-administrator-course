@@ -2,13 +2,7 @@
 
 Now we will install the load balancer that serves as the endpoint for connecting to API server. This will round-robin API server requests between each of the control plane nodes. For this we will use [HAProxy](https://haproxy.org/) in TCP load balancing mode. In this mode it simply forwards all traffic to its back ends (the control planes) without changing it e.g. doing SSL termination.
 
-First, be logged into `student-node` as directed above.
-
-1.  Log into the load balancer
-
-    ```
-    ssh loadbalancer
-    ```
+To stay within the KodeKloud AWS Playground instance limit, the load balancer runs on `student-node`, which also has the host name `loadbalancer`. Be logged into `student-node` as directed above.
 
 1. Become root (saves typing `sudo` before every command)
 
@@ -67,10 +61,9 @@ First, be logged into `student-node` as directed above.
 
     It should be warning us that no backend is available - which is true because we haven't installed Kubernetes yet!
 
-1.  Exit from `sudo` and then back to `student-node`
+1.  Exit from `sudo`
 
     ```bash
-    exit
     exit
     ```
 

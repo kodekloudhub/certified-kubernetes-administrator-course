@@ -17,9 +17,10 @@ resource "tls_private_key" "key_pair" {
   rsa_bits  = 4096
 }
 
-# Save the private key to local .ssh directory so it can be used by SSH clients
+# Save the private key to local .ssh directory so it can be used by SSH clients.
+# A dedicated file name is used so that any existing id_rsa is not overwritten.
 resource "local_sensitive_file" "pem_file" {
-  filename        = "${data.localos_folders.folders.ssh}/id_rsa"
+  filename        = "${data.localos_folders.folders.ssh}/kube_kp.pem"
   file_permission = "600"
   content         = tls_private_key.key_pair.private_key_pem
 }
@@ -35,10 +36,17 @@ resource "aws_key_pair" "kube_kp" {
 # a circular dependency when setting up host files in the EC2 instances - we
 # need to know the IP addresses the nodes will have before they are actually
 # created.
+# Source/destination check is disabled so that the nodes can forward
+# pod traffic that Calico routes without encapsulation.
 resource "aws_network_interface" "kubenode" {
-  for_each        = { for idx, inst in local.instances : inst => idx }
-  subnet_id       = data.aws_subnets.public.ids[each.value % 3]
-  security_groups = [aws_security_group.egress_all.id]
+  for_each  = { for idx, inst in local.instances : inst => idx }
+  subnet_id = data.aws_subnets.public.ids[each.value % 3]
+  security_groups = [
+    aws_security_group.egress_all.id,
+    aws_security_group.calico.id,
+    startswith(each.key, "controlplane") ? aws_security_group.controlplane.id : aws_security_group.workernode.id
+  ]
+  source_dest_check = false
   tags = {
     Name = local.instances[each.value]
   }
@@ -52,9 +60,14 @@ resource "aws_instance" "kubenode" {
   ami           = data.aws_ami.ubuntu.image_id
   key_name      = aws_key_pair.kube_kp.key_name
   instance_type = "t3.medium"
-  network_interface {
-    device_index         = 0
+  primary_network_interface {
     network_interface_id = aws_network_interface.kubenode[each.value].id
+  }
+  # source_dest_check is set on the network interface. It cannot be set here
+  # together with primary_network_interface, but defaults to true, so ignore it
+  # to stop terraform from turning it back on.
+  lifecycle {
+    ignore_changes = [source_dest_check]
   }
   tags = {
     "Name" = each.value
@@ -63,12 +76,11 @@ resource "aws_instance" "kubenode" {
               #!/usr/bin/env bash
               hostnamectl set-hostname ${each.value}
               cat <<EOF >> /etc/hosts
-              ${aws_network_interface.kubenode["loadbalancer"].private_ip} loadbalancer
+              ${aws_instance.student_node.private_ip} loadbalancer student-node
               ${aws_network_interface.kubenode["controlplane01"].private_ip} controlplane01
               ${aws_network_interface.kubenode["controlplane02"].private_ip} controlplane02
               ${aws_network_interface.kubenode["controlplane03"].private_ip} controlplane03
               ${aws_network_interface.kubenode["node01"].private_ip} node01
-              ${aws_network_interface.kubenode["node02"].private_ip} node02
               EOF
               echo "PRIMARY_IP=$(ip route | grep default | awk '{ print $9 }')" >> /etc/environment
               EOT
@@ -76,7 +88,8 @@ resource "aws_instance" "kubenode" {
 
 # Create the student_node
 # The user_data will set the hostname and entries for
-# all nodes in /etc/hosts
+# all nodes in /etc/hosts. student-node also runs the load balancer
+# for the API servers, so it is given the name loadbalancer too.
 resource "aws_instance" "student_node" {
   ami           = data.aws_ami.ubuntu.image_id
   instance_type = "t3.small"
@@ -97,74 +110,11 @@ resource "aws_instance" "student_node" {
               curl -sS https://starship.rs/install.sh | sh -s -- -y
               echo 'eval "$(starship init bash)"' >> /home/ubuntu/.bashrc
               cat <<EOF >> /etc/hosts
-              ${aws_network_interface.kubenode["loadbalancer"].private_ip} loadbalancer
+              $(ip route | grep default | awk '{ print $9 }') loadbalancer
               ${aws_network_interface.kubenode["controlplane01"].private_ip} controlplane01
               ${aws_network_interface.kubenode["controlplane02"].private_ip} controlplane02
               ${aws_network_interface.kubenode["controlplane03"].private_ip} controlplane03
               ${aws_network_interface.kubenode["node01"].private_ip} node01
-              ${aws_network_interface.kubenode["node02"].private_ip} node02
               EOF
               EOT
 }
-
-# Attach loadbalancer security group to loadbalancer ENI
-resource "aws_network_interface_sg_attachment" "loadbalancer_sg_attachment" {
-  security_group_id    = aws_security_group.loadbalancer.id
-  network_interface_id = aws_instance.kubenode["loadbalancer"].primary_network_interface_id
-}
-
-# Attach controlplane and calico security groups to controlplane01 ENI
-resource "aws_network_interface_sg_attachment" "controlplane01_sg_attachment" {
-  security_group_id    = aws_security_group.controlplane.id
-  network_interface_id = aws_instance.kubenode["controlplane01"].primary_network_interface_id
-}
-
-resource "aws_network_interface_sg_attachment" "controlplane01_sg_attachment_calico" {
-  security_group_id    = aws_security_group.calico.id
-  network_interface_id = aws_instance.kubenode["controlplane01"].primary_network_interface_id
-}
-
-# Attach controlplane and calico security groups to controlplane02 ENI
-resource "aws_network_interface_sg_attachment" "controlplane02_sg_attachment" {
-  security_group_id    = aws_security_group.controlplane.id
-  network_interface_id = aws_instance.kubenode["controlplane02"].primary_network_interface_id
-}
-
-resource "aws_network_interface_sg_attachment" "controlplane02_sg_attachment_calico" {
-  security_group_id    = aws_security_group.calico.id
-  network_interface_id = aws_instance.kubenode["controlplane02"].primary_network_interface_id
-}
-
-# Attach controlplane and calico security groups to controlplane03 ENI
-resource "aws_network_interface_sg_attachment" "controlplane03_sg_attachment" {
-  security_group_id    = aws_security_group.controlplane.id
-  network_interface_id = aws_instance.kubenode["controlplane03"].primary_network_interface_id
-}
-
-resource "aws_network_interface_sg_attachment" "controlplane03_sg_attachment_calico" {
-  security_group_id    = aws_security_group.calico.id
-  network_interface_id = aws_instance.kubenode["controlplane03"].primary_network_interface_id
-}
-
-# Attach workernodes and calico security groups to node01 ENI
-resource "aws_network_interface_sg_attachment" "node01_sg_attachment" {
-  security_group_id    = aws_security_group.workernode.id
-  network_interface_id = aws_instance.kubenode["node01"].primary_network_interface_id
-}
-
-resource "aws_network_interface_sg_attachment" "node01_sg_attachment_calico" {
-  security_group_id    = aws_security_group.calico.id
-  network_interface_id = aws_instance.kubenode["node01"].primary_network_interface_id
-}
-
-# Attach workernodes and calico security groups to node02 ENI
-resource "aws_network_interface_sg_attachment" "node02_sg_attachment" {
-  security_group_id    = aws_security_group.workernode.id
-  network_interface_id = aws_instance.kubenode["node02"].primary_network_interface_id
-}
-
-resource "aws_network_interface_sg_attachment" "node02_sg_attachment_calico" {
-  security_group_id    = aws_security_group.calico.id
-  network_interface_id = aws_instance.kubenode["node02"].primary_network_interface_id
-}
-

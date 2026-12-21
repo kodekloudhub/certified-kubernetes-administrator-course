@@ -10,7 +10,7 @@ Run the following on `student-node`
 
     Press `CTRL-C` to exit watch when pods are stable
 
-1. All 5 nodes should now be ready:
+1. All 4 nodes should now be ready:
 
     ```
     kubectl get nodes
@@ -33,16 +33,15 @@ Run the following on `student-node`
 
     ```bash
     curl http://node01:$PORT_NUMBER
-    curl http://node02:$PORT_NUMBER
     ```
 
-    Both should return the nginx welcome message as HTML text.
+    It should return the nginx welcome message as HTML text.
 
 Congratulations! You now have a working HA kubeadm cluster.
 
 ## Viewing service with a browser
 
-1. Refer to the outputs of the terraform run and get the IP address for either `node01` or `node02`. If you did not note these down, you can find the IP addresses from the [EC2 console](https://us-east-1.console.aws.amazon.com/ec2/home?region=us-east-1#Instances:) by looking in the `Public IPv4 ...` column (scroll right if this column is not in view).
+1. Refer to the outputs of the terraform run and get the IP address for `node01`. If you did not note these down, you can find the IP addresses from the [EC2 console](https://us-east-1.console.aws.amazon.com/ec2/home?region=us-east-1#Instances:) by looking in the `Public IPv4 ...` column (scroll right if this column is not in view).
 1. Form a URL using the IP address (it will be different for you) and the NodePort number output from step 1 above, e.g.
 
     ```
