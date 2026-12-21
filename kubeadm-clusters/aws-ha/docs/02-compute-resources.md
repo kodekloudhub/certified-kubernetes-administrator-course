@@ -2,7 +2,7 @@
 
 We will provision the following infrastructure. The infrastructure will be created by Terraform, so as not to spend too much of the lab time just getting that provisioned, and to allow you to focus on the cluster installation.
 
-![Infra](../../../images/kubeadm-aws-ha-architecture.png)
+![Infra](../images/kubeadm-aws-ha-architecture.png)
 
 **KodeKloud AWS Playground restriction**<br/>
 The playground terminates EC2 instances if more than 5 are running. To stay within that limit, this lab builds 5 instances: three control plane nodes, one worker node, and `student-node`, which also runs the load balancer for the API servers. A production cluster would have more worker nodes and a separate (usually cloud provided) load balancer.
