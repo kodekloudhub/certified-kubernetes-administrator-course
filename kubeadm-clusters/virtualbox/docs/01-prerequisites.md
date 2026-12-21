@@ -101,7 +101,7 @@ In order to use tmux, you must first connect to `controlplane` and run tmux ther
 
 *The use of tmux is optional and not required to complete this tutorial*.
 
-![tmux screenshot](../../../images/tmux-screenshot.png)
+![tmux screenshot](../images/tmux-screenshot.png)
 
 > Enable synchronize-panes by pressing `CTRL+B` followed by `"` to split the window into two panes. In each pane (selectable with mouse), ssh to the host(s) you will be working with.</br>Next type `CTRL+X` at the prompt to begin sync. In sync mode, the dividing line between panes will be red. Everything you type or paste in one pane will be echoed in the other.<br>To disable synchronization type `CTRL+X` again.</br></br>Note that the `CTRL-X` key binding is provided by a `.tmux.conf` loaded onto the VM by the vagrant provisioner.<br/>To paste commands into a tmux pane, use `SHIFT-RightMouseButton`.
 
