@@ -45,8 +45,16 @@ crictl config \
 }
 
 {
-kubeadm init
-kubectl --kubeconfig /etc/kubernetes/admin.conf apply -f https://github.com/weaveworks/weave/releases/download/v2.8.1/weave-daemonset-k8s.yaml
+POD_CIDR=10.244.0.0/16
+SERVICE_CIDR=10.96.0.0/16
+source /etc/environment
+kubeadm init --pod-network-cidr $POD_CIDR --service-cidr $SERVICE_CIDR --apiserver-advertise-address $PRIMARY_IP
+export KUBECONFIG=/etc/kubernetes/admin.conf
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/operator-crds.yaml
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/tigera-operator.yaml
+curl -fsSLo custom-resources.yaml https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/custom-resources.yaml
+sed -i "s#192.168.0.0/16#$POD_CIDR#" custom-resources.yaml
+kubectl apply -f custom-resources.yaml
 }
 
 {
