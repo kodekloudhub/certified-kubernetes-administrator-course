@@ -11,5 +11,5 @@ The course notes for the [Certified Kubernetes Administrator Course](https://kod
   - [02-Client-for-testing-network-things](docs/02-tips-and-tricks/docs/02-client--for-testing-network-things.md)
 
 - 03-Cluster-Builds
-  - [Various kubeadm cluster configurations](./kubeadm-clusters) - Including for Apple M1/M2!
+  - [Various kubeadm cluster configurations](./kubeadm-clusters) - Including for Apple Silicon!
   - [Installing Managed Clusters in Cloud Playgrounds](./managed-clusters/)
