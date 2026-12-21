@@ -17,9 +17,10 @@ resource "tls_private_key" "key_pair" {
   rsa_bits  = 4096
 }
 
-# Save the private key to local .ssh directory so it can be used by SSH clients
+# Save the private key to local .ssh directory so it can be used by SSH clients.
+# A dedicated file name is used so that any existing ~/.ssh/id_rsa is not overwritten.
 resource "local_sensitive_file" "pem_file" {
-  filename        = pathexpand("~/.ssh/id_rsa")
+  filename        = pathexpand("~/.ssh/kube_kp.pem")
   file_permission = "600"
   content         = tls_private_key.key_pair.private_key_pem
 }
@@ -35,10 +36,17 @@ resource "aws_key_pair" "kube_kp" {
 # a circular dependency when setting up host files in the EC2 instances - we
 # need to know the IP addresses the nodes will have before they are actually
 # created.
+# Source/destination check is disabled so that the nodes can forward pod traffic
+# that Calico routes without encapsulation.
 resource "aws_network_interface" "kubenode" {
-  for_each        = { for idx, inst in local.instances : inst => idx }
-  subnet_id       = data.aws_subnets.public.ids[each.value]
-  security_groups = [aws_security_group.egress_all.id]
+  for_each  = { for idx, inst in local.instances : inst => idx }
+  subnet_id = data.aws_subnets.public.ids[each.value]
+  security_groups = [
+    aws_security_group.egress_all.id,
+    aws_security_group.calico.id,
+    each.key == "controlplane" ? aws_security_group.controlplane.id : aws_security_group.workernode.id
+  ]
+  source_dest_check = false
   tags = {
     Name = local.instances[each.value]
   }
@@ -52,9 +60,14 @@ resource "aws_instance" "kubenode" {
   ami           = data.aws_ami.ubuntu.image_id
   key_name      = aws_key_pair.kube_kp.key_name
   instance_type = "t3.medium"
-  network_interface {
-    device_index         = 0
+  primary_network_interface {
     network_interface_id = aws_network_interface.kubenode[each.value].id
+  }
+  # source_dest_check is set on the network interface. It cannot be set here
+  # together with primary_network_interface, but defaults to true, so ignore it
+  # to stop terraform from turning it back on.
+  lifecycle {
+    ignore_changes = [source_dest_check]
   }
   tags = {
     "Name" = each.value
@@ -100,37 +113,3 @@ resource "aws_instance" "student_node" {
               EOF
               EOT
 }
-
-# Attach controlplane security group to controlplane ENI
-resource "aws_network_interface_sg_attachment" "controlplane_sg_attachment" {
-  security_group_id    = aws_security_group.controlplane.id
-  network_interface_id = aws_instance.kubenode["controlplane"].primary_network_interface_id
-}
-
-resource "aws_network_interface_sg_attachment" "controlplane_sg_attachment_weave" {
-  security_group_id    = aws_security_group.weave.id
-  network_interface_id = aws_instance.kubenode["controlplane"].primary_network_interface_id
-}
-
-# Attach workernodes security group to node01 ENI
-resource "aws_network_interface_sg_attachment" "node01_sg_attachment" {
-  security_group_id    = aws_security_group.workernode.id
-  network_interface_id = aws_instance.kubenode["node01"].primary_network_interface_id
-}
-
-resource "aws_network_interface_sg_attachment" "node01_sg_attachment_weave" {
-  security_group_id    = aws_security_group.weave.id
-  network_interface_id = aws_instance.kubenode["node01"].primary_network_interface_id
-}
-
-# Attach workernodes security group to node02 ENI
-resource "aws_network_interface_sg_attachment" "node02_sg_attachment" {
-  security_group_id    = aws_security_group.workernode.id
-  network_interface_id = aws_instance.kubenode["node02"].primary_network_interface_id
-}
-
-resource "aws_network_interface_sg_attachment" "node02_sg_attachment_weave" {
-  security_group_id    = aws_security_group.weave.id
-  network_interface_id = aws_instance.kubenode["node02"].primary_network_interface_id
-}
-

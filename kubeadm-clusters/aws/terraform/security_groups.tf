@@ -138,30 +138,42 @@ resource "aws_security_group" "workernode" {
   }
 }
 
-# Security group for communication between weave pods
-resource "aws_security_group" "weave" {
-  name   = "weave"
+# Security group for Calico CNI traffic between the cluster nodes.
+# Attached to all cluster nodes. Each rule permits traffic from any
+# other member of this group.
+resource "aws_security_group" "calico" {
+  name   = "calico"
   vpc_id = data.aws_vpc.default_vpc.id
 
   ingress {
-    description = "Weave TCP"
-    from_port   = 6783
-    to_port     = 6783
+    description = "Calico BGP"
+    from_port   = 179
+    to_port     = 179
     protocol    = "tcp"
-    security_groups = [
-      aws_security_group.controlplane.id,
-      aws_security_group.workernode.id
-    ]
+    self        = true
   }
 
   ingress {
-    description = "Weave UDP"
-    from_port   = 6783
-    to_port     = 6784
+    description = "Calico VXLAN"
+    from_port   = 4789
+    to_port     = 4789
     protocol    = "udp"
-    security_groups = [
-      aws_security_group.controlplane.id,
-      aws_security_group.workernode.id
-    ]
+    self        = true
+  }
+
+  ingress {
+    description = "Calico Typha"
+    from_port   = 5473
+    to_port     = 5473
+    protocol    = "tcp"
+    self        = true
+  }
+
+  ingress {
+    description = "Calico IP-in-IP"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "4"
+    self        = true
   }
 }

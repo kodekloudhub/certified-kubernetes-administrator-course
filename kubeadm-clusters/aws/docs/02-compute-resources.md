@@ -13,7 +13,7 @@ Some basic security will be configured:
 
 * Only the `student-node` will be able to access the cluster's API Server, and this is where you will run `kubectl` commands from when the cluster is running.
 * Only the `student-node` can SSH to the cluster nodes.
-* Ports required by Kubernetes itself (inc. etcd) and Weave CNI will be configured in security groups on the cluster nodes.
+* Ports required by Kubernetes itself (inc. etcd) and Calico CNI will be configured in security groups on the cluster nodes.
 
 Security issues that would make this unsuitable for a genuine production cluster:
 
@@ -26,7 +26,7 @@ Security issues that would make this unsuitable for a genuine production cluster
 Other things that will be configured by the Terraform code
 * Host names set on the nodes: `controlplane`, `node01`, `node02`
 * Content of `/etc/hosts` set up on all nodes for easy use of `ssh` command from `student-node`.
-* Generation and distribution of a key pair for logging into instances via SSH.
+* Generation and distribution of a key pair for logging into instances via SSH. The private key is saved in CloudShell as `~/.ssh/kube_kp.pem`.
 
 Let's go ahead and get the infrastructure built!
 
@@ -42,8 +42,8 @@ We will run this entire lab in AWS CloudShell which is a Linux terminal you run 
 From the CloudShell command prompt...
 
 ```bash
-curl -O https://releases.hashicorp.com/terraform/1.6.2/terraform_1.6.2_linux_amd64.zip
-unzip terraform_1.6.2_linux_amd64.zip
+curl -O https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip
+unzip terraform_1.17.3_linux_amd64.zip
 mkdir -p ~/bin
 mv terraform ~/bin/
 terraform version
@@ -74,7 +74,7 @@ cd certified-kubernetes-administrator-course/kubeadm-clusters/aws/terraform
     This should take about half a minute. If this all runs correctly, you will see something like the following at the end of all the output. IP addresses _will be different_ for you
 
     ```
-    Apply complete! Resources: 22 added, 0 changed, 0 destroyed.
+    Apply complete! Resources: 16 added, 0 changed, 0 destroyed.
 
     Outputs:
 
@@ -84,7 +84,7 @@ cd certified-kubernetes-administrator-course/kubeadm-clusters/aws/terraform
     connect_student_node = <<EOT
     Use the following command to log into student-node
 
-      ssh ubuntu@34.205.252.168
+      ssh -i /home/cloudshell-user/.ssh/kube_kp.pem ubuntu@34.205.252.168
 
     You should wait till all instances are fully ready in the EC2 console.
     The Status Check colunm should contain "2/2 checks passed"
@@ -102,7 +102,7 @@ cd certified-kubernetes-administrator-course/kubeadm-clusters/aws/terraform
     Copy the `ssh` command from the terraform output `connect_student_node`, e.g.
 
     ```
-    ssh ubuntu@100.26.200.3
+    ssh -i /home/cloudshell-user/.ssh/kube_kp.pem ubuntu@100.26.200.3
     ```
 
     Note that the IP address _will be different_ for you.
