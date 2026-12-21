@@ -16,15 +16,13 @@
     exit
     ```
 
-1. Repeat the steps 2, 3 and 4 on `node02`
-
-1. Now you should be back on `student-node`. Check all nodes are up
+1. Check all nodes are up
 
     ```bash
     kubectl get nodes -o wide
     ```
 
-    There should now be 3 control nodes and 2 workers.
+    There should now be 3 control nodes and 1 worker.
 
 Next: [Test](./08-test.md)</br>
 Prev: [Control Plane Setup](./06-controlplane.md)

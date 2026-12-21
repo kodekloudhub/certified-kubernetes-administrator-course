@@ -32,7 +32,9 @@ resource "aws_security_group" "ingress_vpc" {
 }
 
 # Security group for ingress to student_node host.
-# Permits only cloudshell and EC2 instance connect to connect to it
+# Permits only cloudshell and EC2 instance connect to connect to it.
+# student-node is also the load balancer for the API servers, so
+# allow the API server port from the VPC.
 resource "aws_security_group" "student_node" {
   name   = "student_node"
   vpc_id = data.aws_vpc.default_vpc.id
@@ -56,40 +58,9 @@ resource "aws_security_group" "student_node" {
       "18.206.107.24/29"
     ]
   }
-}
-
-# Security group for ingress to loadbalancer host.
-# Permits only student-node and EC2 instance connect to SSH to it
-# Beacuse the loadbalancer is the ingress to API server, allow
-# API server port from VPC
-resource "aws_security_group" "loadbalancer" {
-  name   = "loadbalancer"
-  vpc_id = data.aws_vpc.default_vpc.id
 
   ingress {
-    # Allow SSH from student-node
-    description = "Login SSH"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    security_groups = [
-      aws_security_group.student_node.id
-    ]
-  }
-
-  ingress {
-    description = "EC2 Instance Connect"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = [
-      "18.206.107.24/29"
-    ]
-  }
-
-  ingress {
-    # Allow API server access from anywhere in VPC
-    description = "API Server"
+    description = "API Server load balancer"
     from_port   = 6443
     to_port     = 6443
     protocol    = "tcp"
@@ -116,13 +87,13 @@ resource "aws_security_group" "controlplane" {
   }
 
   ingress {
-    # Allow API server access only from loadbalancer
+    # Allow API server access only from the load balancer on student-node
     description = "API Server from LB"
     from_port   = 6443
     to_port     = 6443
     protocol    = "tcp"
     security_groups = [
-      aws_security_group.loadbalancer.id
+      aws_security_group.student_node.id
     ]
   }
 
@@ -137,35 +108,44 @@ resource "aws_security_group" "controlplane" {
       aws_security_group.student_node.id
     ]
   }
-}
 
-# Additional rules for control plane SG to allow
-# control plane components to talk to each other
-resource "aws_vpc_security_group_ingress_rule" "controlplane_etcd" {
-  description                  = "etcd gossip"
-  ip_protocol                  = "tcp"
-  from_port                    = 2379
-  to_port                      = 2380
-  security_group_id            = aws_security_group.controlplane.id
-  referenced_security_group_id = aws_security_group.controlplane.id
-}
+  # Rules to allow control plane components to talk to each other.
+  # These are inline because a security group with inline rules must
+  # not also have separate aws_vpc_security_group_ingress_rule resources,
+  # or each apply removes the separate rules.
+  ingress {
+    description = "etcd gossip"
+    from_port   = 2379
+    to_port     = 2380
+    protocol    = "tcp"
+    self        = true
+  }
 
-resource "aws_vpc_security_group_ingress_rule" "controlplane_scheduler" {
-  description                  = "kubeschduler gossip"
-  ip_protocol                  = "tcp"
-  from_port                    = 10259
-  to_port                      = 10259
-  security_group_id            = aws_security_group.controlplane.id
-  referenced_security_group_id = aws_security_group.controlplane.id
-}
+  ingress {
+    description = "kubeschduler gossip"
+    from_port   = 10259
+    to_port     = 10259
+    protocol    = "tcp"
+    self        = true
+  }
 
-resource "aws_vpc_security_group_ingress_rule" "controlplane_cm" {
-  description                  = "controller-manager gossip"
-  ip_protocol                  = "tcp"
-  from_port                    = 10257
-  to_port                      = 10257
-  security_group_id            = aws_security_group.controlplane.id
-  referenced_security_group_id = aws_security_group.controlplane.id
+  ingress {
+    description = "controller-manager gossip"
+    from_port   = 10257
+    to_port     = 10257
+    protocol    = "tcp"
+    self        = true
+  }
+
+  ingress {
+    # Allow API servers to reach kubelets on the other control plane nodes
+    # e.g. for kubectl logs and exec
+    description = "kubelet api"
+    from_port   = 10250
+    to_port     = 10250
+    protocol    = "tcp"
+    self        = true
+  }
 }
 
 # Security group for ingress to worker nodes
@@ -237,6 +217,15 @@ resource "aws_vpc_security_group_ingress_rule" "calico_vxlan" {
   from_port                    = 4789
   to_port                      = 4789
   ip_protocol                  = "udp"
+  security_group_id            = aws_security_group.calico.id
+  referenced_security_group_id = aws_security_group.calico.id
+}
+
+# Nodes on the same subnet exchange pod traffic without encapsulation
+# (Calico's default VXLANCrossSubnet mode), so allow all traffic between them.
+resource "aws_vpc_security_group_ingress_rule" "calico_pod_traffic" {
+  description                  = "pod traffic"
+  ip_protocol                  = "-1"
   security_group_id            = aws_security_group.calico.id
   referenced_security_group_id = aws_security_group.calico.id
 }

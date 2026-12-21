@@ -4,8 +4,11 @@ We will provision the following infrastructure. The infrastructure will be creat
 
 ![Infra](../../../images/kubeadm-aws-ha-architecture.png)
 
+**KodeKloud AWS Playground restriction**<br/>
+The playground terminates EC2 instances if more than 5 are running. To stay within that limit, this lab builds 5 instances: three control plane nodes, one worker node, and `student-node`, which also runs the load balancer for the API servers. A production cluster would have more worker nodes and a separate (usually cloud provided) load balancer.
 
-As can be seen in this diagram, we will create three EC2 instances to form the cluster and a further one `student-node` from which to perform the configuration. We build the infrastructure using Terraform from AWS CloudShell (so you don't have to install Terraform on your workstation), then log into `student-node` which can access the cluster nodes. This relationship between `student-node` and the cluster nodes is similar to CKA Ultimate Mocks and how the real exam works - you start on a separate node (in this case `student-node`), then use SSH to connect to cluster nodes. Note that SSH connections are only possible in the direction of the arrows. It is not possible to SSH from e.g. `controlplane` directly to `node01`. You must `exit` to `student-node` first. This is also how it is in the exam. `student-node` assumes the role of a [bastion host](https://en.wikipedia.org/wiki/Bastion_host).
+
+As can be seen in this diagram, we will create four EC2 instances to form the cluster (three control plane nodes and one worker), and a further one `student-node` from which to perform the configuration. We build the infrastructure using Terraform from AWS CloudShell (so you don't have to install Terraform on your workstation), then log into `student-node` which can access the cluster nodes. This relationship between `student-node` and the cluster nodes is similar to CKA Ultimate Mocks and how the real exam works - you start on a separate node (in this case `student-node`), then use SSH to connect to cluster nodes. Note that SSH connections are only possible in the direction of the arrows. It is not possible to SSH from e.g. `controlplane` directly to `node01`. You must `exit` to `student-node` first. This is also how it is in the exam. `student-node` assumes the role of a [bastion host](https://en.wikipedia.org/wiki/Bastion_host).
 
 We will also set up direct connection from your workstation to the node ports of the workers so that you can browse any NodePort services you create (see security below).
 
@@ -24,9 +27,9 @@ Security issues that would make this unsuitable for a genuine production cluster
 * A cloud load balancer coupled with an ingress controller would be provisioned to provide ingress to the cluster. It is _definitely_ not recommended to expose the worker nodes' node ports to the Internet as we are doing here!!!
 
 Other things that will be configured by the Terraform code
-* Host names set on the nodes: `loadbalancer`, `controlplane01`, `controlplane02`, `controlplane03`, `node01`, `node02`
+* Host names set on the nodes: `controlplane01`, `controlplane02`, `controlplane03`, `node01`. `student-node` is also given the name `loadbalancer`
 * Content of `/etc/hosts` set up on all nodes for easy use of `ssh` command from `student-node`.
-* Generation and distribution of a key pair for logging into instances via SSH.
+* Generation and distribution of a key pair for logging into instances via SSH. The private key is saved in CloudShell as `~/.ssh/kube_kp.pem`.
 
 Let's go ahead and get the infrastructure built!
 
@@ -42,8 +45,8 @@ We will run this entire lab in AWS CloudShell which is a Linux terminal you run 
 From the CloudShell command prompt...
 
 ```bash
-curl -O https://releases.hashicorp.com/terraform/1.6.2/terraform_1.6.2_linux_amd64.zip
-unzip terraform_1.6.2_linux_amd64.zip
+curl -O https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip
+unzip terraform_1.17.3_linux_amd64.zip
 mkdir -p ~/bin
 mv terraform ~/bin/
 terraform version
@@ -55,7 +58,7 @@ terraform version
 git clone https://github.com/kodekloudhub/certified-kubernetes-administrator-course.git
 ```
 
-Now change into the `aws/terraform` directory
+Now change into the `aws-ha/terraform` directory
 
 ```bash
 cd certified-kubernetes-administrator-course/kubeadm-clusters/aws-ha/terraform
@@ -74,17 +77,16 @@ cd certified-kubernetes-administrator-course/kubeadm-clusters/aws-ha/terraform
     This should take about half a minute. If this all runs correctly, you will see something like the following at the end of all the output. IP addresses _will be different_ for you
 
     ```
-    Apply complete! Resources: 43 added, 0 changed, 0 destroyed.
+    Apply complete! Resources: 25 added, 0 changed, 0 destroyed.
 
     Outputs:
 
     address_node01 = "44.213.90.240"
-    address_node02 = "54.173.66.210"
     address_student_node = "44.199.229.207"
     connect_student_node = <<EOT
     Use the following command to log into student-node
 
-      ssh ubuntu@44.199.229.207
+      ssh -i /home/cloudshell-user/.ssh/kube_kp.pem ubuntu@44.199.229.207
 
     You should wait till all instances are fully ready in the EC2 console.
     The Status Check colunm should contain "2/2 checks passed"
@@ -102,7 +104,7 @@ cd certified-kubernetes-administrator-course/kubeadm-clusters/aws-ha/terraform
     Copy the `ssh` command from the terraform output `connect_student_node`, e.g.
 
     ```
-    ssh ubuntu@44.199.229.207
+    ssh -i /home/cloudshell-user/.ssh/kube_kp.pem ubuntu@44.199.229.207
     ```
 
     Note that the IP address _will be different_ for you.
