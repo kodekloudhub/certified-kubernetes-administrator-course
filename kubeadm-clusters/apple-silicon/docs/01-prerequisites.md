@@ -9,6 +9,8 @@
 You'll need to install the following first.
 
 * Multipass - https://multipass.run/install. Follow the instructions to install it and check it is working properly. You should be able to successfully create a test Ubuntu VM following their instructions. Delete the test VM when you're done.
+    * Use version 1.16.3 or later (check with `multipass version`). Version 1.16.2 cannot start VMs on M4 and M5 Macs, and fails with `Property 'host-arm-cpu.sme' not found`.
+    * If you use iCloud Private Relay, see [below](#icloud-private-relay) before you install version 1.17 or later.
 * JQ - https://github.com/stedolan/jq/wiki/Installation#macos
 
 Additionally
@@ -22,6 +24,24 @@ Additionally
     git clone https://github.com/kodekloudhub/certified-kubernetes-administrator-course.git
     cd certified-kubernetes-administrator-course/kubeadm-clusters/apple-silicon
     ```
+
+## iCloud Private Relay
+
+Skip this section if you do not use iCloud Private Relay.
+
+Multipass 1.17 adds firewall rules to your Mac, and Private Relay turns itself off while those rules are present. System Settings shows Private Relay as "Unavailable". This is a [known Multipass issue](https://github.com/canonical/multipass/issues/5497) and does not affect your cluster.
+
+To turn Private Relay back on, remove the rules:
+
+```bash
+sudo pfctl -a 'com.apple/multipass' -F all
+```
+
+Private Relay should come back within a few seconds. This is safe for this lab, because the rules only connect VMs in different Multipass zones and the deploy script puts all the nodes in the same zone.
+
+Multipass adds the rules again whenever its service starts, and when you run commands such as `multipass launch`, `multipass start` or `multipass networks`. Run the command above again each time this happens.
+
+To avoid the problem altogether, install [version 1.16.5](https://github.com/canonical/multipass/releases/tag/v1.16.5) instead, which does not add these rules.
 
 ## Virtual Machine Network
 
@@ -43,7 +63,7 @@ In NAT configuration, the network on which the VMs run is isolated from your bro
 
 The network used by the VMs is chosen by Multipass.
 
-It is *recommended* that you leave the pod and service networks as the defaults. If you change them then you will also need to edit the Weave networking manifests to accommodate your change.
+It is *recommended* that you leave the pod and service networks as the defaults. If you change them then you will also need to edit the Calico networking manifests to accommodate your change.
 
 If you do decide to change any of these, please treat as personal preference and do not raise a pull request.
 

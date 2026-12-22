@@ -12,10 +12,8 @@ workers=$(for n in $(seq 1 $NUM_WORKER_NODES) ; do echo -n "node0$n " ; done)
 for n in $workers controlplane
 do
     multipass stop $n
-    multipass delete $n
+    multipass delete --purge $n
 done
-
-multipass purge
 
 echo
 echo "You should now remove all the following lines from /var/db/dhcpd_leases"

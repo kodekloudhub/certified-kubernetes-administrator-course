@@ -58,33 +58,46 @@ workers=$(for n in $(seq 1 $NUM_WORKER_NODES) ; do echo -n "node0$n " ; done)
 
 # Determine interface for bridge
 interface=""
-bridge_arg="--bridged"
+bridge_arg=""
 
-for iface in $(multipass networks --format json | jq -r '.list[] | .name')
-do
-    if netstat -rn -f inet | grep "^default.*${iface}" > /dev/null
-    then
-        interface=$iface
-        break
-    fi
-done
-
-if [ "$(multipass get local.bridged-network)" = "<empty>" ]
+if [ "$BUILD_MODE" = "BRIDGE" ]
 then
-    echo -e "${BLUE}Configuring bridge network...${NC}"
+    bridge_arg="--bridged"
 
-    if [ -z "${interface}" ]
+    for iface in $(multipass networks --format json | jq -r '.list[] | .name')
+    do
+        if netstat -rn -f inet | grep "^default.*${iface}" > /dev/null
+        then
+            interface=$iface
+            break
+        fi
+    done
+
+    if [ "$(multipass get local.bridged-network)" = "<empty>" ]
     then
-        echo -e "${YELLOW}No suitable interface detected to use as bridge"
-        echo "Falling back to NAT installation"
-        echo -e "You will not be able to use your browser to connect to NodePort services.${NC}"
-        BUILD_MODE="NAT"
-        bridge_arg=""
-    else
-        # Set the bridge
-        echo -e "${GREEN}Configuring bridge to interface '$(multipass networks | grep ${interface})'${NC}"
-        multipass set local.bridged-network=${interface}
+        echo -e "${BLUE}Configuring bridge network...${NC}"
+
+        if [ -z "${interface}" ]
+        then
+            echo -e "${YELLOW}No suitable interface detected to use as bridge"
+            echo "Falling back to NAT installation"
+            echo -e "You will not be able to use your browser to connect to NodePort services.${NC}"
+            BUILD_MODE="NAT"
+            bridge_arg=""
+        else
+            # Set the bridge
+            echo -e "${GREEN}Configuring bridge to interface '$(multipass networks | grep ${interface})'${NC}"
+            multipass set local.bridged-network=${interface}
+        fi
     fi
+fi
+
+# Multipass 1.17 and later spreads VMs across zones, each with its own subnet.
+# Keep all the nodes in one zone so that they share a network.
+zone_arg=""
+if multipass help launch | grep -e '--zone' > /dev/null
+then
+    zone_arg="--zone zone1"
 fi
 
 # If the nodes are running, reset them
@@ -97,26 +110,31 @@ then
 fi
 
 # Boot the nodes
+launch_log=$(mktemp)
+trap 'rm -f "$launch_log"' EXIT
+
 for node in controlplane $workers
 do
     if multipass list --format json | jq -r '.list[].name' | grep "$node"
     then
         echo -e "${YELLOW}Deleting $node${NC}"
-        multipass delete $node
-        multipass purge
+        multipass delete --purge $node
     fi
 
 
     echo -e "${BLUE}Launching ${node}${NC}"
-    if ! multipass launch $bridge_arg --disk 10G --memory $VM_MEM_GB --cpus 2 --name $node jammy 2>/dev/null
+    if ! multipass launch $bridge_arg $zone_arg --disk 10G --memory $VM_MEM_GB --cpus 2 --name $node jammy 2>"$launch_log"
     then
         # Did it actually launch?
         sleep 1
         if [ "$(multipass list --format json | jq -r --arg no $node '.list[] | select (.name == $no) | .state')" != "Running" ]
         then
             echo -e "${RED}$node failed to start!${NC}"
+            cat "$launch_log" >&2
             exit 1
         fi
+        echo -e "${YELLOW}$node is running, but multipass reported:${NC}"
+        cat "$launch_log" >&2
     fi
     echo -e "${GREEN}$node booted!${NC}"
 done
@@ -124,7 +142,6 @@ done
 # Create hostfile entries
 echo -e "${BLUE}Setting hostnames${NC}"
 hostentries=/tmp/hostentries
-set -x
 network=$(netstat -rn -f inet | grep "^default.*${interface}" | awk '{print $2}' | awk 'BEGIN { FS="." } { printf "%s.%s.%s", $1, $2, $3 }')
 [ -f $hostentries ] && rm -f $hostentries
 
@@ -142,7 +159,7 @@ done
 for node in controlplane $workers
 do
     multipass transfer $hostentries $node:/tmp/
-    multipass transfer $SCRIPT_DIR/01-setup-hosts.sh $node:/tmp/
+    multipass transfer "$SCRIPT_DIR/01-setup-hosts.sh" $node:/tmp/
     multipass exec $node -- /tmp/01-setup-hosts.sh $BUILD_MODE $network
 done
 
@@ -158,7 +175,7 @@ then
     do
         echo -e "${BLUE}- ${node}${NC}"
         multipass transfer $hostentries $node:/tmp/
-        multipass transfer $SCRIPT_DIR/*.sh $node:/tmp/
+        multipass transfer "$SCRIPT_DIR"/*.sh $node:/tmp/
         for script in 02-setup-kernel.sh 03-setup-nodes.sh 04-kube-components.sh
         do
             multipass exec $node -- /tmp/$script
