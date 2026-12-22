@@ -19,11 +19,11 @@ Here is a summary of settings you should have configured in each of the UI secti
 1. **Networking**
     * **DNS name prefix**: Must be globally unique. Set to `kodekloud-demo-` followed by a few random digits of your choice, e.g. `kodekloud-demo-321435423`
 1. **Integrations**
-    * All options here should be un-checked.
+    * All options here should be un-checked. This is the default.
 1. **Monitoring**
-    * All options here should be un-checked.
+    * All options here should be [un-checked](./07-monitoring.md#monitoring).
 1. **Security**
-    * All options here should be un-checked.
+    * All options here should be [un-checked](./07-monitoring.md#security).
 1. **Advanced**
     * Change nothing here.
 1. **Tags**
@@ -43,7 +43,7 @@ Click on `Go to resource`
 
 You may see an error similar to the following, but it is an expected issue in the Azure Playground and doesn’t impact any AKS features, so just ignore it.
 
-> The client 'odl_user_1278229@cloudlabs4kodeKloud.onmicrosoft.com' with object id 'da188846-792f-40be-8c62-ed65018e3a6e' does not have authorization to perform action 'Microsoft.Resources/subscriptions/resourceGroups/read' over scope '/subscriptions/1ca63aff-186a-4e2b-b3bc-f7dddf1d8969/resourceGroups/MC_ODL-azure-1278229_kodekloud-demo_eastus' or the scope is invalid. If access was recently granted, please refresh your credentials.
+> The client 'kk_lab_user_main-xxxxxxxx@azurekmlprodkodekloud.onmicrosoft.com' with object id 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' does not have authorization to perform action 'Microsoft.Resources/subscriptions/resourceGroups/read' over scope '/subscriptions/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx/resourceGroups/MC_kml_rg_main-xxxxxxxx_kodekloud-demo_eastus' or the scope is invalid. If access was recently granted, please refresh your credentials.
 
 
 Next: [Connect to Cluster](./09-connect.md)
