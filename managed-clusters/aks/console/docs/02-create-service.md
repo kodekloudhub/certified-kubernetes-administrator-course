@@ -1,6 +1,6 @@
 # Create the Service
 
-From the Azure portal dashboard, select **Kubernetes Services** or search for it in the search bar.
+From the Azure portal home page, select **Kubernetes services** or search for it in the search bar. This opens the **Kubernetes center**.
 
 ![image](../images/02-services.png)
 
