@@ -9,7 +9,7 @@ In this section we will configure the nodes and install prerequisites such as th
 
 Perform all the following steps on each of  `controlplane01`, `controlplane02`, `controlplane03` and `node01`.
 
-[//]: # (host:controlplane-node01-node02)
+[//]: # (host:controlplane01-controlplane02-controlplane03-node01)
 
 1. Update the apt package index and install packages needed to use the Kubernetes apt repository:
     ```bash
@@ -102,7 +102,7 @@ Perform all the following steps on each of  `controlplane01`, `controlplane02`, 
         --set image-endpoint=unix:///run/containerd/containerd.sock
     ```
 
-1.  Prepare extra arguments for kubelet such that when it starts, it listens on the VM's primary network address and not any NAT one that may be present. This uses the predefined `PRIMARY_IP` environment variable discusseed earlier
+1.  Prepare extra arguments for kubelet such that when it starts, it listens on the VM's primary network address and not any NAT one that may be present. This uses the predefined `PRIMARY_IP` environment variable discussed earlier
 
     Paste the following to the terminal
 

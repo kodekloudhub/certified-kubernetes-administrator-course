@@ -6,7 +6,7 @@
 
 On the `controlplane` node
 
-1.  Set shell variables for the pod and network network CIDRs. The API server advertise address is using the predefined variable described in the [previous section](./04-node-setup.md). Note that with bridged mode virtual machines (the default for this installation) it is important that neither of the following IP ranges overlap your home network which for nearly all broadband router default configurations is `192.168.0.0/24`
+1.  Set shell variables for the pod and service network CIDRs. The API server advertise address is using the predefined variable described in the [previous section](./04-node-setup.md). Note that with bridged mode virtual machines (the default for this installation) it is important that neither of the following IP ranges overlap your home network which for nearly all broadband router default configurations is `192.168.0.0/24`
 
     ```bash
     POD_CIDR=10.244.0.0/16
@@ -27,7 +27,7 @@ On the `controlplane` node
 
 1.  Set up the kubeconfig so it can be used by the user you are logged in as
 
-    1.  Create directory for kubeconfig, copy the admin kubeconfig as the default kubeconfig for current user (`vagrant` on VirtualBox, `ubuntu` on Multipass and AWS) and set the correct file permissions.</br>Note that in Linux, the command `id -u` returns your user name on the system and `id -g` returns your group name.
+    1.  Create directory for kubeconfig, copy the admin kubeconfig as the default kubeconfig for current user (`vagrant` on VirtualBox, `ubuntu` on Multipass and AWS) and set the correct file permissions.</br>Note that in Linux, the command `id -u` returns your numeric user ID on the system and `id -g` returns your numeric group ID.
 
         ```bash
         {
@@ -46,7 +46,7 @@ On the `controlplane` node
 
 1.  Install Calico CNI for cluster networking
 
-    Calico is a CNI that supports Network Policies. An alternative CNI that's discussed in the course is Flannel, however Flannel does not support Netowrk Policy. It provides only the basic pod networking.
+    Calico is a CNI that supports Network Policies. An alternative CNI that's discussed in the course is Flannel, however Flannel does not support Network Policy. It provides only the basic pod networking.
 
     1. Install the custom resource definitions, then the Tigera operator. The definitions must be created first, or applying the custom resources in the next step will fail.
 
@@ -63,7 +63,7 @@ On the `controlplane` node
             curl -LO https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/custom-resources.yaml
             ```
 
-        1. Use `sed` to change the ipPool network in the manifest from the default of `192.168.0.0/16` to the value of `POD_IP` set above. You could do it by editing with `vi` but `sed` is faster.
+        1. Use `sed` to change the ipPool network in the manifest from the default of `192.168.0.0/16` to the value of `POD_CIDR` set above. You could do it by editing with `vi` but `sed` is faster.
 
             ```bash
             sed -i "s#192.168.0.0/16#$POD_CIDR#" custom-resources.yaml

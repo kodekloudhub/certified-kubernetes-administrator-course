@@ -39,7 +39,7 @@ To create a highly available control plane, we install kubeadm on the first cont
 
     Copy both join commands that are printed to a notepad for use on other control nodes and the worker nodes.
 
-1. Install network plugin (calico). Weave does not work too well with HA clusters. The custom resource definitions must be created before the Tigera operator and the custom resources.
+1. Install network plugin (calico). The custom resource definitions must be created before the Tigera operator and the custom resources.
     ```bash
     kubectl --kubeconfig /etc/kubernetes/admin.conf create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/operator-crds.yaml
     kubectl --kubeconfig /etc/kubernetes/admin.conf create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/tigera-operator.yaml
@@ -100,7 +100,7 @@ For each of `controlplane02` and `controlplane03`
     exit
     exit
     ```
-1. Repeat the steps 2,3 and 4 on `controlplane03`
+1. Repeat steps 1 to 4 for `controlplane03`
 
 Next: [Worker setup](./07-workers.md)</br>
 Prev: [Node Setup](./05-node-setup.md)

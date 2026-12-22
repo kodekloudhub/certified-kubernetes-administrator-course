@@ -60,7 +60,11 @@ If you encountered issues starting the VMs, you can try NAT mode. Note that in N
     ```
     vagrant destroy -f
     ```
-1. Edit `vagrantfile` and change `BUILD_MODE = "BRIDGE"` to `BUILD_MODE = "NAT"` at line 10.
+1. Edit `Vagrantfile` and change `BUILD_MODE = "BRIDGE"` to `BUILD_MODE = "NAT"` at line 10.
+1. Run
+    ```
+    vagrant up
+    ```
 
 ## SSH to the nodes
 
@@ -76,8 +80,9 @@ There are two ways to SSH into the nodes:
 
 Use your favourite SSH Terminal tool (PuTTY/MobaXTerm etc.).
 
-Use the above IP addresses. Username and password based SSH is disabled by default.
-Vagrant generates a private key for each of these VMs. It is placed under the .vagrant folder (in the directory you ran the `vagrant up` command from) at the below path for each VM:
+In bridge mode, get the IP address of a VM with `vagrant ssh <vm> -c public-ip`. In NAT mode, connect to `127.0.0.1` on the port forwarded to each VM: `2710` for `controlplane`, `2721` for `node01` and `2722` for `node02`.
+
+You can log in with either the username and password below, or the private key that Vagrant generates for each VM. The key is placed under the .vagrant folder (in the directory you ran the `vagrant up` command from) at the below path for each VM:
 
 **Private Key Path:** `.vagrant/machines/<machine name>/virtualbox/private_key`
 
@@ -87,8 +92,7 @@ Vagrant generates a private key for each of these VMs. It is placed under the .v
 ## Verify Environment
 
 - Ensure all VMs are up
-- Ensure VMs are assigned the above IP addresses
-- Ensure you can SSH into these VMs using the IP and private keys, or `vagrant ssh`
+- Ensure you can SSH into these VMs using the IP addresses and private keys, or `vagrant ssh`
 - Ensure the VMs can ping each other
 
 ## Troubleshooting Tips
