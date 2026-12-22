@@ -31,6 +31,10 @@ If you encountered issues starting the VMs, you can try NAT mode. Note that in N
     ./delete-virtual-machines.sh
     ```
 1. Edit `deploy-virtual-machines.sh` and change `BUILD_MODE="BRIDGE"` to `BUILD_MODE="NAT"` at line 15.
+1. Run
+    ```
+    ./deploy-virtual-machines.sh
+    ```
 
 
 # Deleting the Virtual Machines

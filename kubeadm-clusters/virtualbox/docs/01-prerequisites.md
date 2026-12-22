@@ -44,13 +44,15 @@ If you do change any of these, **please consider that a personal preference and 
 
 ### Virtual Machine Network
 
-Due to how VirtualBox/Vagrant works, the networking for each VM requires two network adapters; one NAT (`enp0s3`) to communicate with the outside world, and one internal (`enp0s8`) which is attached to the VirtualBox network mentioned above. By default, Kubernetes components will connect to the default network adapter - the NAT one, which is *not* what we want, therefore we have pre-set an environment variable `PRIMARY_IP` on all VMs which is the IP address that Kubernetes components should be using. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct network interface.
+Due to how VirtualBox/Vagrant works, the networking for each VM requires two network adapters; one NAT (`enp0s3`) to communicate with the outside world, and one (`enp0s8`) which is bridged to your local network, or in NAT mode attached to the private VirtualBox network described below. By default, Kubernetes components will connect to the default network adapter - the NAT one, which is *not* what we want, therefore we have pre-set an environment variable `PRIMARY_IP` on all VMs which is the IP address that Kubernetes components should be using. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct network interface.
 
 `PRIMARY_IP` is defined as the IP address of the network interface on the node that is connected to the network having the default gateway, and is the interface that a node will use to talk to the other nodes. For those interested, this variable is assigned the result of the following command
 
 ```bash
 ip route | grep '^default' | awk '!/enp0s3/ { print $9 }'
 ```
+
+In NAT mode, it is instead the address of the interface on the private VirtualBox network (see below).
 
 #### Bridge Networking
 
@@ -66,11 +68,11 @@ In NAT configuration, the network on which the VMs run is isolated from your bro
 
 The network used by the Virtual Box virtual machines is `192.168.56.0/24`.
 
-To change this, edit the [Vagrantfile](../Vagrantfile) in your cloned copy (do not edit directly in github), and set the new value for the network prefix at line 9. This should not overlap any of the other network settings.
+To change this, edit the [Vagrantfile](../Vagrantfile) in your cloned copy (do not edit directly in github), and set the new value for the network prefix (`IP_NW`) at line 17. This should not overlap any of the other network settings.
 
 Note that you do not need to edit any of the other scripts to make the above change. It is all managed by shell variable computations based on the assigned VM  IP  addresses and the values in the hosts file (also computed).
 
-It is *recommended* that you leave the pod and service networks as the defaults. If you change them then you will also need to edit the Weave networking manifests to accommodate your change.
+It is *recommended* that you leave the pod and service networks as the defaults.
 
 If you do decide to change any of these, please treat as personal preference and do not raise a pull request.
 
@@ -79,15 +81,15 @@ If you do decide to change any of these, please treat as personal preference and
 
 The network used to assign IP addresses to pods is `10.244.0.0/16`.
 
-To change this, open all the `.md` files in the [docs](../docs/) directory in your favourite IDE and do a global replace on<br>
+To change this, edit [05-controlplane.md](../../generic/05-controlplane.md) in your cloned copy and replace<br>
 `POD_CIDR=10.244.0.0/16`<br>
-with the new CIDR range.  This should not overlap any of the other network settings.
+with the new CIDR range.  This should not overlap any of the other network settings. The Calico manifest is updated from this value by a `sed` command in the same section.
 
 ### Service Network
 
 The network used to assign IP addresses to Cluster IP services is `10.96.0.0/16`.
 
-To change this, open all the `.md` files in the [docs](../docs/) directory in your favourite IDE and do a global replace on<br>
+To change this, edit [05-controlplane.md](../../generic/05-controlplane.md) in your cloned copy and replace<br>
 `SERVICE_CIDR=10.96.0.0/16`<br>
 with the new CIDR range.  This should not overlap any of the other network settings.
 
