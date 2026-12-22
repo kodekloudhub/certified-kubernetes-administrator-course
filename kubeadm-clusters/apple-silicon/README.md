@@ -1,6 +1,6 @@
 # Installing Kubernetes the kubeadm way on Apple Silicon
 
-Updated March 2024
+Updated December 2026
 
 In here is the setup specific to newer Apple Silicon (M-series processor) Macs. VirtualBox currently does not have good support for these Macs, therefore we will create the Ubuntu virtual machines using Multipass.
 
