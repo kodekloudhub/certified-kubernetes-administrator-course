@@ -46,7 +46,7 @@ We want to deploy a python based application on the cluster using a template loc
 
     The PV exists. Note the `ACCESS MODES` and `STORAGECLASS`, which are required in the PVC manifest, along with the storage request given in the question.
 
-1.  Prepare manfiest for the new PVC
+1.  Prepare manifest for the new PVC
 
     ```yaml
     apiVersion: v1
