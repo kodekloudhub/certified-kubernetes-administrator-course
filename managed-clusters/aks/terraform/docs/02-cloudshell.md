@@ -11,7 +11,7 @@
 1. At the `Mount Storage Account` popup, select `I want to create a storage account` and press `Next`
 1. Now select the following from the `Create storage account` popup
     * `Subscription` - Do not change this.
-    * `Resource gorup` - select from the drop-down. There should be only one choice.
+    * `Resource group` - select from the drop-down. There should be only one choice.
     * `Storage account name` - Anything you like or random characters typed from your keyboard. At least 16.
     * `File share` - Anything you like or random characters typed from your keyboard. At least 16.
     * `Region` - Select `(US) East US` from the dropdown

@@ -6,7 +6,7 @@ For best results install required software using package managers.
 * macOS - Use [HomeBrew](https://brew.sh/)
 * Linux - Use the builtin package managers e.g. `apt`, `yum` etc.
 
-Install the following if you don't aloready have it.
+Install the following if you don't already have it.
 
 * [terraform](https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli#install-terraform)
 * `kubectl`
@@ -24,17 +24,17 @@ Install the following if you don't aloready have it.
 
 # Verify the installations
 
-Open a new shell and verify that each of the above is correctly installed:
+Open a new terminal (PowerShell on Windows) and verify that each of the above is correctly installed:
 
-1. To verify Terraform, open powershell and type
+1. To verify Terraform, type
     ```
     terraform version
     ```
-1. To verify kubectl version, open powershell and type
+1. To verify kubectl, type
     ```
     kubectl version --client
     ```
-1. To verify Azure CLI version, open powershell and type
+1. To verify Azure CLI, type
     ```
     az version
     ```

@@ -1,7 +1,7 @@
 # AKS with Terraform from local machine
 
-Last updated: July 2025
+Last updated: December 2026
 
-In this guide, we will deploy an AKS cluster which is compliant with the KodeKloud playground security and usage policies using terraform from local users machine. So we will be accessing KodeKloud Playgrounds Using Terraform from Local Machine and deploying an AKS. Only thing you have to take care is to refer location and resource group from locals
+In this guide, we will deploy an AKS cluster which is compliant with the KodeKloud playground security and usage policies using terraform from your own machine. Terraform signs in to the playground with the credentials it gives you, and looks up the resource group and location for you.
 
 [Click here](./docs/01-sign-in.md) to get started!

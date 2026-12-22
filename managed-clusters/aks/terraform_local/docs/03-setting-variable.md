@@ -1,6 +1,6 @@
 # Setting Up Environment Variables for Terraform
 
-Now we need to set various envornment variables requirede by terraform which concern authentication with Azure. These are the values gathered earlier in this guide.
+Now we need to set various environment variables required by terraform which concern authentication with Azure. These are the values gathered earlier in this guide.
 
 ---
 
@@ -44,7 +44,7 @@ Terraform uses the external data source to fetch environment variables via a scr
     Uncomment the following block in `main.tf` and comment out the Bash block if present.:
     ```
     data "external" "environment" {
-      program = ["powershell", "-ExecutionPolicy", "Bypass", "-File", "${path.module}/environment.ps1"]
+      program = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${path.module}/environment.ps1"]
     }
     ```
 

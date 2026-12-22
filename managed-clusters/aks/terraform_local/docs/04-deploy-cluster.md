@@ -2,7 +2,7 @@
 
 1. Now we can deploy the cluster
 
-    ```powershell or Git bash
+    ```
     terraform init
     terraform plan
     terraform apply
@@ -12,7 +12,7 @@
 
 1. Connect to the cluster.
 
-    When the terraform completes, you will see someting like the following. Copy the two `az` commands it is displaying and paste them to the terminal. Note that the subscription ID and resource group name will be different to what is displayed on this page.
+    When the terraform completes, you will see something like the following. Copy the two `az` commands it is displaying and paste them to the terminal. Note that the subscription ID and resource group name will be different to what is displayed on this page.
 
     ```
     Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
@@ -25,7 +25,11 @@
 
     az account set --subscription a2b28c85-1948-4263-90ca-bade2bac4df4
     az aks get-credentials --resource-group kml_rg_main-4d5e3c08a48840da --name kodekloud-demo --overwrite-existing
+
     EOT
+    location = "eastus"
+    resource_group_name = "kml_rg_main-4d5e3c08a48840da"
+    subscription_id = "a2b28c85-1948-4263-90ca-bade2bac4df4"
     ```
 
 1. Check nodes
