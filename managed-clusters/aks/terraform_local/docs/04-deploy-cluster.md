@@ -2,7 +2,7 @@
 
 1. Now we can deploy the cluster
 
-    ```powershell or Git bash
+    ```
     terraform init
     terraform plan
     terraform apply
@@ -25,7 +25,11 @@
 
     az account set --subscription a2b28c85-1948-4263-90ca-bade2bac4df4
     az aks get-credentials --resource-group kml_rg_main-4d5e3c08a48840da --name kodekloud-demo --overwrite-existing
+
     EOT
+    location = "eastus"
+    resource_group_name = "kml_rg_main-4d5e3c08a48840da"
+    subscription_id = "a2b28c85-1948-4263-90ca-bade2bac4df4"
     ```
 
 1. Check nodes

@@ -32,7 +32,7 @@ variable "cluster_name" {
 
 # If running on Powershell on Windows, use the below block , else comment this section. 
  data "external" "environment" {
-   program = ["powershell", "-ExecutionPolicy", "Bypass", "-File", "${path.module}/environment.ps1"]
+   program = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${path.module}/environment.ps1"]
  }
 
 
