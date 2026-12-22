@@ -123,7 +123,7 @@ do
 
 
     echo -e "${BLUE}Launching ${node}${NC}"
-    if ! multipass launch $bridge_arg $zone_arg --disk 10G --memory $VM_MEM_GB --cpus 2 --name $node jammy 2>"$launch_log"
+    if ! multipass launch $bridge_arg $zone_arg --disk 10G --memory $VM_MEM_GB --cpus 2 --name $node 24.04 2>"$launch_log"
     then
         # Did it actually launch?
         sleep 1
