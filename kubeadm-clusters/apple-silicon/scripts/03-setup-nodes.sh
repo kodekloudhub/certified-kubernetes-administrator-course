@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 
+# Ubuntu's own containerd package is too old for the latest Kubernetes.
+# Docker's containerd.io package is current, and includes a matching runc.
+# https://containerd.io/releases/#kubernetes-support
+sudo mkdir -p /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list
 sudo apt-get update
-sudo apt-get install -y containerd
+sudo apt-get install -y containerd.io
 sudo mkdir -p /etc/containerd
 containerd config default | sed 's/SystemdCgroup = false/SystemdCgroup = true/' | sudo tee /etc/containerd/config.toml
 sudo systemctl restart containerd
