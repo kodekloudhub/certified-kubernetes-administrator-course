@@ -44,12 +44,12 @@ If you do change any of these, **please consider that a personal preference and 
 
 ### Virtual Machine Network
 
-Due to how VirtualBox/Vagrant works, the networking for each VM requires two network adapters; one NAT (`enp0s3`) to communicate with the outside world, and one (`enp0s8`) which is bridged to your local network, or in NAT mode attached to the private VirtualBox network described below. By default, Kubernetes components will connect to the default network adapter - the NAT one, which is *not* what we want, therefore we have pre-set an environment variable `PRIMARY_IP` on all VMs which is the IP address that Kubernetes components should be using. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct network interface.
+Due to how VirtualBox/Vagrant works, the networking for each VM requires two network adapters; one NAT (`eth0`) to communicate with the outside world, and one (`eth1`) which is bridged to your local network, or in NAT mode attached to the private VirtualBox network described below. By default, Kubernetes components will connect to the default network adapter - the NAT one, which is *not* what we want, therefore we have pre-set an environment variable `PRIMARY_IP` on all VMs which is the IP address that Kubernetes components should be using. In the coming labs you will see this environment variable being used to ensure Kubernetes components bind to the correct network interface.
 
 `PRIMARY_IP` is defined as the IP address of the network interface on the node that is connected to the network having the default gateway, and is the interface that a node will use to talk to the other nodes. For those interested, this variable is assigned the result of the following command
 
 ```bash
-ip route | grep '^default' | awk '!/enp0s3/ { print $9 }'
+ip route | grep '^default' | awk '!/eth0/ { print $9 }'
 ```
 
 In NAT mode, it is instead the address of the interface on the private VirtualBox network (see below).

@@ -18,7 +18,14 @@ EOF
 
 sysctl --system
 
-apt-get install -y containerd
+# Ubuntu's own containerd package is too old for the latest Kubernetes.
+# Docker's containerd.io package is current, and includes a matching runc.
+# https://containerd.io/releases/#kubernetes-support
+mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" > /etc/apt/sources.list.d/docker.list
+apt-get update
+apt-get install -y containerd.io
 
 mkdir -p /etc/containerd
 containerd config default > /etc/containerd/config.toml
@@ -42,7 +49,7 @@ crictl config \
     --set image-endpoint=unix:///run/containerd/containerd.sock
 
 cat <<EOF > /etc/default/kubelet
-KUBELET_EXTRA_ARGS='--node-ip $(ip -4 addr show enp0s8 | grep "inet" | head -1 |awk '{print $2}' | cut -d/ -f1)'
+KUBELET_EXTRA_ARGS='--node-ip $(ip -4 addr show eth1 | grep "inet" | head -1 |awk '{print $2}' | cut -d/ -f1)'
 EOF
 }
 

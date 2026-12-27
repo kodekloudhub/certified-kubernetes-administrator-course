@@ -46,8 +46,17 @@ Perform all the following steps on each of `controlplane`, `node01` and `node02`
     ```
 
 1. Install the container runtime
+
+    The version of `containerd` must be [supported with the version of Kubernetes](https://containerd.io/releases/#kubernetes-support) being installed. Ubuntu's own `containerd` package is too old for the latest Kubernetes, so we install the `containerd.io` package from Docker's apt repository instead. This package also includes a matching version of `runc`.
+
     ```bash
-    sudo apt-get install -y containerd
+    {
+        sudo mkdir -p /etc/apt/keyrings
+        sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list
+        sudo apt-get update
+        sudo apt-get install -y containerd.io
+    }
     ```
 
 1.  Configure the container runtime to use systemd Cgroups. This part is the bit many students miss, and if not done results in a controlplane that comes up, then all the pods start crashlooping. `kubectl` will also fail with an error like `The connection to the server x.x.x.x:6443 was refused - did you specify the right host or port?`

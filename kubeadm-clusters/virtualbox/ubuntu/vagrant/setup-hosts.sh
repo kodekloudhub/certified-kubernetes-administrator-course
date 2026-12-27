@@ -13,13 +13,13 @@ NODE_IP_START=$5
 if [ "$BUILD_MODE" = "BRIDGE" ]
 then
     # Determine machine IP from route table -
-    # Interface that routes to default GW that isn't enp0s3 on the vagrant NAT network.
+    # Interface that routes to default GW that isn't eth0 on the vagrant NAT network.
     MY_IP=""
     for i in $(seq 1 10);
     do
         echo "[#1] Trying to set MY_IP"
         sleep 1
-        MY_IP="$(ip route | grep '^default' | awk '!/enp0s3/ { print $9 }')"
+        MY_IP="$(ip route | grep '^default' | awk '!/eth0/ { print $9 }')"
         if [ "$MY_IP" != "" ]; then
             break
         fi
@@ -46,7 +46,7 @@ else
 fi
 
 # Remove unwanted entries
-sed -e '/^.*ubuntu-jammy.*/d' -i /etc/hosts
+sed -e '/^127\.0\.1\.1.*/d' -i /etc/hosts
 sed -e "/^.*${HOSTNAME}.*/d" -i /etc/hosts
 
 # Export PRIMARY IP as an environment variable
