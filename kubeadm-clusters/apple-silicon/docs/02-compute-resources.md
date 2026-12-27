@@ -24,7 +24,7 @@ Because we cannot use VirtualBox and are instead using Multipass, [a script is p
 
     Do this for `node01` and `node02` as well
 
-If you encountered issues starting the VMs, you can try NAT mode. Note that in NAT mode you will not be able to connect to your NodePort services using your browser.
+If you encountered issues starting the VMs, you can try NAT mode. Note that in NAT mode you can only connect to your NodePort services from the browser on your Mac, not from other devices on your network.
 
 1. Run
     ```
