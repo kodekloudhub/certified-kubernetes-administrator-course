@@ -9,8 +9,8 @@ set -euo pipefail
 # Set the build mode
 # "BRIDGE" - Places VMs on your local network so cluster can be accessed from browser.
 #            You must have enough spare IPs on your network for the cluster nodes.
-# "NAT"    - Places VMs in a private virtual network. Cluster cannot be accessed
-#            without setting up a port forwarding rule for every NodePort exposed.
+# "NAT"    - Places VMs in a private virtual network. NodePort services can be
+#            reached from your Mac's browser, but not from other devices on your network.
 #            Use this mode if for some reason BRIDGE doesn't work for you.
 BUILD_MODE="BRIDGE"
 
@@ -81,7 +81,7 @@ then
         then
             echo -e "${YELLOW}No suitable interface detected to use as bridge"
             echo "Falling back to NAT installation"
-            echo -e "You will not be able to use your browser to connect to NodePort services.${NC}"
+            echo -e "NodePort services will be reachable from this Mac only, not from other devices on your network.${NC}"
             BUILD_MODE="NAT"
             bridge_arg=""
         else

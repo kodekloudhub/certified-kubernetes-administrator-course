@@ -59,7 +59,7 @@ Then retry the lab in NAT mode. How to do this is covered in the [next section](
 
 ### NAT Networking
 
-In NAT configuration, the network on which the VMs run is isolated from your broadband router's network by a NAT gateway managed by the hypervisor. This means that VMs can see out (and connect to Internet), but you can't see in (i.e. use browser to connect to NodePorts). It is currently not possible to set up port forwarding rules in Multipass to facilitate this.
+In NAT configuration, the network on which the VMs run is isolated from your broadband router's network by a NAT gateway managed by the hypervisor. This means that VMs can see out (and connect to Internet), and your Mac can reach them directly, so you can still use your browser on the Mac to connect to NodePorts (`http://<node-ip>:<node-port>`). Other devices on your network cannot reach them, and it is currently not possible to set up port forwarding rules in Multipass to facilitate this.
 
 The network used by the VMs is chosen by Multipass.
 
