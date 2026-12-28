@@ -37,7 +37,7 @@ Congratulations! You now have a working kubeadm cluster.
 
 ### VirtualBox or Apple Silicon
 
-If you installed the cluster with bridge networking (the default), then you can view NodePort services with your browser.
+You can view NodePort services with your browser if you used bridge networking (the default). On Apple Silicon this also works in NAT mode, but only from the Mac running the VMs.
 
 Run the following command on `controlplane` to get browser address, then copy the output to your browser:
 
