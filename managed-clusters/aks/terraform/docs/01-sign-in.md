@@ -6,7 +6,7 @@ Last updated: March 2024
 
 Prerequisite: Pro (or higher) KodeKloud subscription
 
-Access this link: https://kodekloud.com/playgrounds/playground-azure and click `START LAB` to request a new Azure Playground instance. After a few seconds, you will receive your temporary Azure portal account like this:
+Access this link: https://app.kodekloud.com/play/playgrounds/playground-azure and click `LAUNCH PLAYGROUND` to request a new Azure Playground instance. After a few seconds, you will receive your temporary Azure portal account like this:
 
 ![image](../../images/01-sign-in.png)
 
