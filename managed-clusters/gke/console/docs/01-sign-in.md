@@ -14,7 +14,7 @@ Note that if you are already signed into your browser with a Google account, it 
 
 Prerequisite: Premium KodeKloud subscription
 
-Access this link: https://kodekloud.com/playgrounds/playground-google-cloud and click `START LAB` to request a new GCP Playground instance. After a few seconds, you will receive your temporary GCP portal account like this:
+Access this link: https://app.kodekloud.com/play/playgrounds/playground-google-cloud-platform and click `LAUNCH PLAYGROUND` to request a new GCP Playground instance. After a few seconds, you will receive your temporary GCP portal account like this:
 
 ![image](../images/01-sign-in.png)
 
