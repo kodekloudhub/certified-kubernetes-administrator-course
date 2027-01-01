@@ -33,7 +33,7 @@ Other things that will be configured by the Terraform code
 
 Let's go ahead and get the infrastructure built!
 
-[Click here](https://kodekloud.com/topic/playground-aws/) to start a playground, and click `START LAB` to request a new AWS Cloud Playground instance. After a few seconds, you will receive a URL and your credentials to access AWS Cloud console. Sign into the console.
+[Click here](https://app.kodekloud.com/play/playgrounds/playground-aws) to start a playground, and click `LAUNCH PLAYGROUND` to request a new AWS Cloud Playground instance. After a few seconds, you will receive a URL and your credentials to access AWS Cloud console. Sign into the console.
 
 Note that you must have KodeKloud Pro subscription to run an AWS playground. If you have your own AWS account, this should still work, however you will bear the cost for any resources created until you delete them.
 

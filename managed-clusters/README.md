@@ -12,8 +12,9 @@ We have some instructions for building managed clusters in KodeKloud playgrounds
 
 * AWS EKS
 
-    These builds avoid the use of `eksctl`, managed node groups and EKS Auto Mode, none of which are supported by playground.
+    These builds avoid the use of managed node groups and EKS Auto Mode, neither of which are supported by playground.
     * [Manual build using the console](./eks/console/README.md)
+    * [Automated build using eksctl](./eks/eksctl/README.md)
     * [Automated build using Terraform](https://github.com/kodekloudhub/amazon-elastic-kubernetes-service-course/blob/main/docs/playground.md)
 * Azure AKS
     * [Manual build using the console](./aks/console/README.md)

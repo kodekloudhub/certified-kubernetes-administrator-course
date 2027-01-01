@@ -8,7 +8,7 @@ Be aware that of the three managed cluster types, EKS is by far the most complic
 
 Prerequisite: PRO (or higher) KodeKloud subscription
 
-Access this link: https://kodekloud.com/cloud-playgrounds/aws and click `LAUNCH NOW` to request a new AWS Playground instance. After a few seconds, you will receive your temporary AWS portal account like this:
+Access this link: https://app.kodekloud.com/play/playgrounds/playground-aws and click `LAUNCH PLAYGROUND` to request a new AWS Playground instance. After a few seconds, you will receive your temporary AWS portal account like this:
 
 ![image](../images/01-sign-in.png)
 
